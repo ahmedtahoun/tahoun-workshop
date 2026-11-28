@@ -10,10 +10,11 @@ import { DurableObject } from "cloudflare:workers";
 import * as workshop from "./workshop.js";
 import * as academy from "./academy.js";
 import * as home from "./home.js";
+import * as lab from "./lab.js";
 import { sha256Hex } from "./mail.js";
 
 const LISTS = ["aleads", "homeleads"]; // documents that are arrays; every other document is an object
-const DOCS = ["checkins", "game", "state", "rate", "mailq", "mailcfg", "learners", "certs", "aleads", "arate", "homeleads", "hrate"];
+const DOCS = ["checkins", "game", "state", "rate", "mailq", "mailcfg", "learners", "certs", "aleads", "arate", "homeleads", "hrate", "labbots", "labchats", "lablog", "labusage"];
 const empty = (name) => (LISTS.includes(name) ? [] : {});
 
 export class Store extends DurableObject {
@@ -64,6 +65,8 @@ export class Store extends DurableObject {
           return Response.json(r);
         }
         case "/__import": return this.importData(request, env);
+        case "/lab/": return await lab.page(request, env, this, url);
+        case "/__lab/begin": case "/__lab/finish": return Response.json(lab.storeOp(this, path.slice(7), await request.json()));
       }
       return new Response("Not found", { status: 404 });
     } catch (e) {
@@ -98,9 +101,14 @@ const DYNAMIC = new Set([
 const store = (env) => env.STORE.get(env.STORE.idFromName("main"));
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (DYNAMIC.has(url.pathname)) return store(env).fetch(request);
+    // Agent Lab: the page lives in the Store; Telegram webhooks are answered here and finished in the background.
+    if (url.pathname === "/lab") return Response.redirect(url.origin + "/lab/" + url.search, 301);
+    if (url.pathname === "/lab/") return store(env).fetch(request);
+    if (url.pathname === "/lab/hook") return lab.hook(request, env, ctx, store(env));
+    if (url.pathname.startsWith("/__lab/")) return new Response("Not found", { status: 404 });
     // Server-only files that used to sit next to the pages: never served.
     if (/\.php$/.test(url.pathname) || /^\/(workshop|academy)\/data(\/|$)/.test(url.pathname)) return new Response("Not found", { status: 404 });
     // Addresses stay exactly as on cPanel: /x.html is served as is, a folder serves its index.html.

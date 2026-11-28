@@ -18,3 +18,4 @@ dist/
 .wrangler/
 .dev.vars
 academy/config.php
+agent-lab/lab/
