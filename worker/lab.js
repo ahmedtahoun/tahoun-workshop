@@ -4,6 +4,8 @@
 // Secrets: ANTHROPIC_API_KEY, LAB_CODE (workshop code people type), LAB_SECRET (signs links + checks Telegram).
 // Admin view: /lab/?admin=<ADMIN_KEY>.
 
+import { send, layout, text as mailText, csv, validEmail } from "./mail.js";
+
 const MODEL = "claude-haiku-5-5";
 const DAILY_CAP = 200, TOTAL_CAP = 1500, MEMORY = 12;
 
@@ -39,6 +41,7 @@ const hookSecret = async (env, id) => (await hmac(env.LAB_SECRET, "hook:" + id))
 const same = (a, b) => typeof a === "string" && typeof b === "string" && a.length === b.length && a === b;
 const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cut = (s, n) => String(s ?? "").replace(/\r/g, "").trim().slice(0, n);
+const flag = (c) => (/^[A-Z]{2}$/.test(c || "") ? String.fromCodePoint(...[...c].map((x) => 127397 + x.charCodeAt(0))) : "");
 const day = () => new Date().toISOString().slice(0, 10);
 
 async function tg(token, method, body) {
@@ -141,8 +144,13 @@ export async function page(request, env, store, url) {
 
   if (act === "create") {
     const owner = cut(form.owner, 40), token = String(form.token || "").trim(), brief = cut(form.brief, 6000), hello = cut(form.hello, 300);
+    const country = String(form.country || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2), job = cut(form.job, 40);
+    const phone = (String(form.dial || "") + String(form.phone || "")).replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "").slice(0, 18);
+    const email = cut(form.email, 120).toLowerCase(), consent = form.consent === "1";
     if (String(form.code || "").trim().toLowerCase() !== String(env.LAB_CODE).toLowerCase()) err = "That workshop code isn’t right. Ask Ahmed.";
     else if (!owner) err = "Add your name.";
+    else if (email && !validEmail(email)) err = "That email doesn’t look right.";
+    else if (!email && phone.replace(/\D/g, "").length < 8) err = "Add your WhatsApp number or your email, so you don’t lose your agent.";
     else if (!/^\d{6,12}:[A-Za-z0-9_-]{30,50}$/.test(token)) err = "That doesn’t look like a bot token. Copy the whole line BotFather sent (numbers:letters).";
     else if (brief.length < 40) err = "Write a little more in your brief.";
     else if (Object.values(bots).some((b) => b.token === token)) err = "This bot is already connected. Open your private link to edit it.";
@@ -154,8 +162,19 @@ export async function page(request, env, store, url) {
         const set = await tg(token, "setWebhook", { url: base + "hook?b=" + nid, secret_token: await hookSecret(env, nid), allowed_updates: ["message"], drop_pending_updates: true });
         if (!set.ok) err = "Telegram couldn’t connect to the server: " + h(set.description || "unknown");
         else {
-          store.edit("labbots", (d) => { d[nid] = { owner, token, user: me.result?.username || "", hello, brief, guard: true, created: new Date().toISOString() }; return d; });
-          return go("?b=" + nid + "&k=" + (await sig(env, nid)) + "&new=1");
+          const user = me.result?.username || "", created = new Date().toISOString(), k2 = await sig(env, nid);
+          store.edit("labbots", (d) => { d[nid] = { owner, token, user, hello, brief, guard: true, created, country, job, phone, email }; return d; });
+          store.edit("labpeople", (l) => { l.push({ bot: nid, name: owner, country, job, phone, email, consent, user, created }); return l; });
+          if (email) {
+            const edit = base + "?b=" + nid + "&k=" + k2, c = {
+              label: "Agent Lab", title: `Your AI agent is live, ${owner.split(" ")[0]}!`, pre: "Your private link to train your agent is inside.",
+              body: `<p style="margin:0 0 14px">Your agent <b>@${h(user)}</b> is answering on Telegram: <a href="https://t.me/${h(user)}">t.me/${h(user)}</a></p><p style="margin:0 0 14px">Keep this email. The button opens your private page, where you can change the brief, switch the safety layer and read the latest conversations.</p>`,
+              cta: [edit, "Train my agent"], after: `<p style="margin:14px 0 0">Tip: ask it a question, find the weakest answer, and fix that part of the brief. Want it on WhatsApp or connected to your bookings? Just reply to this email.</p>`,
+              why: "You get this because you created an agent at the Agent Lab workshop.",
+            };
+            await send(env, email, owner, c.title, layout(env, c), mailText(env, c), "lab");
+          }
+          return go("?b=" + nid + "&k=" + k2 + "&new=1" + (email ? "&mail=1" : ""));
         }
       }
     }
@@ -177,7 +196,7 @@ export async function page(request, env, store, url) {
   if (mine) {
     const link = "https://t.me/" + mine.user;
     const log = (store.load("lablog")[id] || []).slice().reverse().slice(0, 10);
-    body = (url.searchParams.has("new") ? `<div class="ok"><b>Your agent is live! 🎉</b> Bookmark this page: it’s your private link to edit your agent.</div>` : "")
+    body = (url.searchParams.has("new") ? `<div class="ok"><b>Your agent is live! 🎉</b> ${url.searchParams.has("mail") ? "We emailed you this private link too." : "Bookmark this page: it’s your private link to edit your agent."}</div>` : "")
       + (url.searchParams.has("saved") ? `<div class="ok">Saved. Your agent uses the new brief from the next message.</div>` : "")
       + `<h1>${h(mine.owner)}’s agent</h1>
       <div class="card qr"><div id="qr" data-u="${h(link)}"></div><div><a href="${h(link)}" target="_blank" rel="noopener">@${h(mine.user)}</a><p class="muted">Scan or tap, then send it a message.</p></div></div>
@@ -190,23 +209,89 @@ export async function page(request, env, store, url) {
       <form method="post" onsubmit="return confirm('Remove your agent from the lab? Your bot stops answering.')"><input type="hidden" name="act" value="delete"><input type="hidden" name="b" value="${h(id)}"><input type="hidden" name="k" value="${h(k)}"><button class="del">Remove my agent</button></form>
       <script>var q=document.getElementById('qr');if(window.QRCode)new QRCode(q,{text:q.dataset.u,width:150,height:150,colorDark:'#0A2E3D'});</script>`;
   } else if (admin) {
-    const rows = await Promise.all(Object.entries(bots).map(async ([bid, b]) => `<div class="card"><b>${h(b.owner)}</b> · <a href="https://t.me/${h(b.user)}" target="_blank">@${h(b.user)}</a> · <a href="./?b=${h(bid)}&k=${await sig(env, bid)}">open</a></div>`));
-    body = `<h1>All agents</h1>${rows.join("") || '<p class="muted">No agents yet.</p>'}`;
+    const people = store.load("labpeople");
+    if (url.searchParams.has("csv")) return csv([["Name", "Country", "Job", "WhatsApp", "Email", "OK to contact", "Bot", "Created"], ...people.map((p) => [p.name, p.country, p.job, p.phone, p.email, p.consent ? "yes" : "no", p.user ? "@" + p.user : "", p.created])], "agent-lab-people.csv");
+    const rows = await Promise.all(Object.entries(bots).map(async ([bid, b]) => `<div class="card"><b>${flag(b.country)} ${h(b.owner)}</b> · ${h(b.job || "")} · <a href="https://t.me/${h(b.user)}" target="_blank">@${h(b.user)}</a> · <a href="./?b=${h(bid)}&k=${await sig(env, bid)}">open</a><br><span class="muted">${b.phone ? `<a href="https://wa.me/${h(b.phone.replace(/\D/g, ""))}" target="_blank">WhatsApp ${h(b.phone)}</a>` : ""} ${b.email ? `· <a href="mailto:${h(b.email)}">${h(b.email)}</a>` : ""}</span></div>`));
+    body = `<h1>All agents</h1><p class="muted">${people.length} people signed up · <a href="./?admin=${h(url.searchParams.get("admin"))}&csv=1">Download CSV</a></p>${rows.join("") || '<p class="muted">No agents yet.</p>'}`;
   } else {
     const v = (n, d) => h(form[n] ?? d);
+    const cc = (request.headers.get("x-cf-country") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2);
     body = (url.searchParams.has("removed") ? `<div class="ok">Your agent was removed. Revoke the token in @BotFather if you won’t use it again.</div>` : "")
-      + `<h1>Build your AI agent</h1><p class="muted">It answers your customers on Telegram, following the brief you write.</p>
-      <div class="card"><h2>1 · Create a bot (2 minutes)</h2><ol><li>In Telegram, search <b>@BotFather</b> and send <code>/newbot</code></li><li>Pick a name, then a username ending in <code>bot</code></li><li>Copy the long token it sends you (numbers:letters). Keep it private, like a password.</li></ol></div>
-      ${err ? `<div class="err">${err}</div>` : ""}
-      <form class="card" method="post" id="f"><input type="hidden" name="act" value="create"><h2>2 · Connect it and write the brief</h2>
-        <label for="code">Workshop code</label><input id="code" name="code" autocomplete="off" required value="${v("code", "")}">
-        <label for="owner">Your name</label><input id="owner" name="owner" required value="${v("owner", "")}">
-        <label for="token">Bot token from @BotFather</label><input id="token" name="token" required autocomplete="off" spellcheck="false">
+      + (err ? `<div class="err">${err}</div>` : "")
+      + `<form method="post" id="f" class="wiz" data-start="${err ? 5 : 0}" data-cc="${h(form.country || cc)}" novalidate><input type="hidden" name="act" value="create">
+      <div class="bar"><span id="barfill"></span></div><p class="muted" id="count"></p>
+
+      <section class="st"><h1>👋 Hi! What’s your name?</h1><p class="muted">Let’s build your AI agent together. Six quick steps.</p>
+        <input name="owner" id="owner" autocomplete="given-name" placeholder="Your first name" value="${v("owner", "")}" required>
+        <button type="button" class="nx">Next →</button></section>
+
+      <section class="st"><h1>🌍 Where are you from, <span class="nm"></span>?</h1>
+        <div class="chips" id="countries"></div>
+        <select id="allc" class="hid"><option value="">Choose your country…</option></select>
+        <input type="hidden" name="country" id="country" value="${v("country", "")}"></section>
+
+      <section class="st"><h1>💼 What do you do?</h1>
+        <div class="chips">${["Designer / UI-UX", "Coach or instructor", "Business owner", "Developer / IT", "Marketer or creator", "Student", "Something else"].map((j) => `<button type="button" class="chip" data-job="${j}">${j}</button>`).join("")}</div>
+        <input type="hidden" name="job" id="job" value="${v("job", "")}"></section>
+
+      <section class="st"><h1>📱 Your WhatsApp</h1><p class="muted">So I can send you the templates and help if your agent gets stuck. No spam.</p>
+        <div class="phone"><input name="dial" id="dial" inputmode="tel" value="${v("dial", "")}" placeholder="+20" aria-label="Country code"><input name="phone" id="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Your number" value="${v("phone", "")}" aria-label="WhatsApp number"></div>
+        <button type="button" class="nx">Next →</button> <button type="button" class="skip">Skip</button></section>
+
+      <section class="st"><h1>✉️ Where should we send your agent?</h1><p class="muted">We’ll email you your private link, so you never lose your agent.</p>
+        <input name="email" id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" value="${v("email", "")}">
+        <label class="tick"><input type="checkbox" name="consent" value="1" ${form.consent === "1" ? "checked" : ""}> Tell me about new workshops (max 2 messages a month)</label>
+        <button type="button" class="nx">Next →</button> <button type="button" class="skip">Skip</button><p class="err hid" id="needone">Add your WhatsApp or your email, so you don’t lose your agent.</p></section>
+
+      <section class="st"><h1>🤖 Now, your agent</h1>
+        <div class="card"><b>Create the bot (2 minutes)</b><ol><li>In Telegram, search <b>@BotFather</b> and send <code>/newbot</code></li><li>Pick a name, then a username ending in <code>bot</code></li><li>Copy the token it sends you (numbers:letters). Keep it private.</li></ol></div>
+        <label for="code">Workshop code</label><input id="code" name="code" autocomplete="off" value="${v("code", "")}">
+        <label for="token">Bot token from @BotFather</label><input id="token" name="token" autocomplete="off" spellcheck="false">
         <label for="hello2">Greeting (/start)</label><input id="hello2" name="hello" value="${v("hello", "Hi! How can I help you today?")}">
-        <label for="brief2">Brief</label><textarea id="brief2" name="brief" required>${v("brief", TEMPLATE)}</textarea>
-        <button type="button" class="ghost" id="demo">Use the demo brief</button> <button>Start my agent</button></form>
-      <p class="muted">Your token and brief are stored on the workshop server only to run your agent. Remove it any time from your private link.</p>
-      <script>var D=${JSON.stringify(DEMO).replace(/</g, "\\u003c")};document.getElementById('demo').onclick=function(){var f=document.getElementById('f');if(!f.owner.value)f.owner.value=D.owner;f.hello.value=D.hello;f.brief.value=D.brief;};</script>`;
+        <label for="brief2">Brief</label><textarea id="brief2" name="brief">${v("brief", TEMPLATE)}</textarea>
+        <button type="button" class="ghost" id="demo">Use the demo brief</button> <button type="submit">Start my agent 🚀</button></section>
+
+      <p><button type="button" class="back hid" id="back">← Back</button></p></form>
+      <p class="muted">Your details are only used to run your agent and to follow up with you. Remove your agent any time from your private link.</p>
+      <script>
+      (function(){
+        var D=${JSON.stringify(DEMO).replace(/</g, "\\u003c")};
+        var TOP=["EG","DE","GB","RU","IT","UA","FR","NL","US","PL","CH","AT"];
+        var DIAL={EG:"+20",DE:"+49",GB:"+44",RU:"+7",IT:"+39",UA:"+380",FR:"+33",NL:"+31",US:"+1",PL:"+48",CH:"+41",AT:"+43",ES:"+34",BE:"+32",SE:"+46",NO:"+47",DK:"+45",FI:"+358",IE:"+353",PT:"+351",CZ:"+420",HU:"+36",RO:"+40",BG:"+359",GR:"+30",TR:"+90",IL:"+972",JO:"+962",SA:"+966",AE:"+971",LB:"+961",MA:"+212",TN:"+216",CA:"+1",AU:"+61",IN:"+91",BR:"+55",MX:"+52",KZ:"+7",BY:"+375",LT:"+370",LV:"+371",EE:"+372",SK:"+421",SI:"+386",HR:"+385",RS:"+381"};
+        var ALL="AF AL DZ AD AO AR AM AU AT AZ BH BD BY BE BJ BO BA BR BG KH CM CA CL CN CO CR HR CU CY CZ DK DO EC EG SV EE ET FI FR GE DE GH GR GT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KW KG LV LB LY LT LU MY MV MT MX MD MC MN ME MA NP NL NZ NI NG MK NO OM PK PS PA PY PE PH PL PT QA RO RU SA SN RS SG SK SI ZA KR ES LK SD SE CH SY TW TJ TZ TH TN TR UG UA AE GB US UY UZ VE VN YE ZM ZW".split(" ");
+        var name=function(c){try{return new Intl.DisplayNames(["en"],{type:"region"}).of(c)}catch(e){return c}};
+        var flag=function(c){return c.replace(/./g,function(x){return String.fromCodePoint(127397+x.charCodeAt(0))})};
+        var f=document.getElementById("f"),st=[].slice.call(f.querySelectorAll(".st")),i=+f.dataset.start||0;
+        var cc=f.dataset.cc, top=cc&&TOP.indexOf(cc)<0?[cc].concat(TOP.slice(0,9)):TOP.slice(); if(cc){top.splice(top.indexOf(cc),1);top.unshift(cc);}
+        var box=document.getElementById("countries");
+        box.innerHTML=top.map(function(c){return '<button type="button" class="chip" data-c="'+c+'">'+flag(c)+' '+name(c)+'</button>'}).join("")+'<button type="button" class="chip" data-c="">🌐 Other…</button>';
+        var sel=document.getElementById("allc"); ALL.map(function(c){return [name(c),c]}).sort().forEach(function(x){var o=document.createElement("option");o.value=x[1];o.textContent=flag(x[1])+" "+x[0];sel.appendChild(o)});
+        function pickCountry(c){document.getElementById("country").value=c;var d=document.getElementById("dial");if(!d.value&&DIAL[c])d.value=DIAL[c];mark(box,"data-c",c);next();}
+        box.addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;if(!b.dataset.c){sel.classList.remove("hid");sel.focus();return}pickCountry(b.dataset.c)});
+        sel.onchange=function(){if(sel.value)pickCountry(sel.value)};
+        f.querySelectorAll("[data-job]").forEach(function(b){b.onclick=function(){document.getElementById("job").value=b.dataset.job;mark(b.parentNode,"data-job",b.dataset.job);next()}});
+        function mark(p,a,v){p.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on",c.getAttribute(a)===v)})}
+        function show(){st.forEach(function(s,k){s.classList.toggle("on",k===i)});
+          document.getElementById("barfill").style.width=((i+1)/st.length*100)+"%";
+          document.getElementById("count").textContent="Step "+(i+1)+" of "+st.length;
+          document.getElementById("back").classList.toggle("hid",i===0);
+          var n=(document.getElementById("owner").value||"").trim().split(" ")[0];f.querySelectorAll(".nm").forEach(function(e){e.textContent=n||"friend"});
+          var inp=st[i].querySelector("input:not([type=hidden]):not([type=checkbox]),textarea");if(inp&&window.innerWidth>700)inp.focus({preventScroll:true});window.scrollTo({top:0,behavior:"smooth"});}
+        function ok(){var s=st[i];
+          if(s.querySelector("#owner")&&!document.getElementById("owner").value.trim()){document.getElementById("owner").focus();return false}
+          if(s.querySelector("#email")){var e=document.getElementById("email").value.trim(),p=document.getElementById("phone").value.replace(/\\D/g,"");
+            var need=document.getElementById("needone");if(!e&&p.length<6){need.classList.remove("hid");return false}need.classList.add("hid")}
+          return true}
+        function next(){if(!ok())return;if(i<st.length-1){i++;show()}}
+        f.querySelectorAll(".nx").forEach(function(b){b.onclick=next});
+        f.querySelectorAll(".skip").forEach(function(b){b.onclick=function(){if(st[i].querySelector("#email")){if(!ok())return}i++;show()}});
+        document.getElementById("back").onclick=function(){if(i>0){i--;show()}};
+        f.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT"&&i<st.length-1){e.preventDefault();next()}});
+        document.getElementById("demo").onclick=function(){f.hello.value=D.hello;f.brief.value=D.brief};
+        if(f.country.value)mark(box,"data-c",f.country.value); if(f.job.value)mark(f.querySelector("[data-job]").parentNode,"data-job",f.job.value);
+        show();
+      })();
+      </script>`;
   }
   return html(body);
 }
@@ -222,5 +307,10 @@ label{display:block;font-weight:700;margin:14px 0 6px}input,textarea{width:100%;
 button{display:inline-block;background:var(--sea);color:#fff;border:0;border-radius:999px;padding:13px 22px;font:700 16px system-ui;cursor:pointer;margin-top:14px}.ghost{background:transparent;color:var(--sea);box-shadow:inset 0 0 0 2px var(--sea)}.del{background:var(--coral)}
 .err{background:#FBE9E2;border:1px solid #F2C4B4;color:#7A2A12;border-radius:12px;padding:12px 14px}.ok{background:#E6F3EC;border:1px solid #BFDCCB;border-radius:12px;padding:12px 14px}
 ol{padding-left:22px}.muted{color:var(--soft);font-size:15px}code{background:#EDE3D2;border-radius:6px;padding:1px 6px}.qr{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.qr a{font-size:22px;font-weight:700;color:var(--sea)}.log .q{color:var(--soft)}hr{border:0;border-top:1px solid var(--line)}
+.wiz .st{display:none}.wiz .st.on{display:block;animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}.bar span{display:block;height:100%;width:0;background:#2FA8A3;transition:width .35s}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.chip{background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;font:600 16px system-ui;margin:0}.chip:hover{border-color:#2FA8A3}.chip.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+.phone{display:grid;grid-template-columns:96px 1fr;gap:10px;margin-top:14px}.tick{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;color:var(--soft)}.tick input{width:20px;height:20px;flex:none}
+.skip,.back{background:transparent;color:var(--soft);box-shadow:none;padding:13px 10px}.hid{display:none!important}.wiz h1{font-size:30px}.wiz input{font-size:18px}
 </style></head><body><header><b>Agent Lab</b> · build your own AI agent</header><main>${body}</main></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }

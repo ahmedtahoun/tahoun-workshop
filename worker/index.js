@@ -13,8 +13,8 @@ import * as home from "./home.js";
 import * as lab from "./lab.js";
 import { sha256Hex } from "./mail.js";
 
-const LISTS = ["aleads", "homeleads"]; // documents that are arrays; every other document is an object
-const DOCS = ["checkins", "game", "state", "rate", "mailq", "mailcfg", "learners", "certs", "aleads", "arate", "homeleads", "hrate", "labbots", "labchats", "lablog", "labusage"];
+const LISTS = ["aleads", "homeleads", "labpeople"]; // documents that are arrays; every other document is an object
+const DOCS = ["checkins", "game", "state", "rate", "mailq", "mailcfg", "learners", "certs", "aleads", "arate", "homeleads", "hrate", "labbots", "labchats", "lablog", "labusage", "labpeople"];
 const empty = (name) => (LISTS.includes(name) ? [] : {});
 
 export class Store extends DurableObject {
@@ -106,7 +106,10 @@ export default {
     if (DYNAMIC.has(url.pathname)) return store(env).fetch(request);
     // Agent Lab: the page lives in the Store; Telegram webhooks are answered here and finished in the background.
     if (url.pathname === "/lab") return Response.redirect(url.origin + "/lab/" + url.search, 301);
-    if (url.pathname === "/lab/") return store(env).fetch(request);
+    if (url.pathname === "/lab/") {
+      const fwd = new Request(request); fwd.headers.set("x-cf-country", request.cf?.country || ""); // pre-select the visitor's country
+      return store(env).fetch(fwd);
+    }
     if (url.pathname === "/lab/hook") return lab.hook(request, env, ctx, store(env));
     if (url.pathname.startsWith("/__lab/")) return new Response("Not found", { status: 404 });
     // Server-only files that used to sit next to the pages: never served.
