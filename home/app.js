@@ -31,6 +31,7 @@
     root.dir = lang === "ar" ? "rtl" : "ltr";
     $$("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
     $$("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+    $$("[data-href-ar]").forEach(el => { el.href = lang === "ar" ? el.dataset.hrefAr : el.dataset.hrefEn; });
     $("#langBtn").textContent = lang === "ar" ? "EN" : "عربي";
     document.title = lang === "ar" ? "أحمد طاحون · مهندس Full-Stack وذكاء اصطناعي" : "Ahmed Tahoun · Full-Stack & AI Product Engineer";
     renderChips(); renderScenarios(); renderSteps(); renderWork(); renderTimeline(); renderBrands(); renderKipo();

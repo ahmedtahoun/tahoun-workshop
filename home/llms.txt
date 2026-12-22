@@ -14,6 +14,9 @@
 - Where to Spot AI sales assistant: Claude answers WhatsApp, Instagram and Messenger customers in their own language from live shop data, strips phone numbers and emails before every call, hands complex chats to a human and pauses at a monthly cost cap. Code: https://github.com/ahmedtahoun/shopwheretospot
 - The One Thing: bilingual EN/AR productivity app with an on-device-first assistant that calls Claude through Supabase Edge Functions only when needed. Code: https://github.com/ahmedtahoun/one-thing
 
+## Teaching
+- Learn AI (https://learn.wheretospot.com/en): live online AI courses, 1:1 coaching and team training in English and Egyptian Arabic.
+
 ## Other work
 - Rafiq Pro: coaching marketplace app (React 19, Capacitor, Supabase, live video, payouts, Playwright CI). Code: https://github.com/ahmedtahoun/rafiq-app
 - Medilink360 CRM (May – Oct 2026): clinic rollout CRM live in the UAE, Egypt, KSA and Qatar. React, TypeScript, Supabase with row-level security.
