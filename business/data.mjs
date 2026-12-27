@@ -56,11 +56,11 @@ export const videos = [
   { client: "Davi", yt: "2tE2CrzKUs8", en: "showroom", ar: "معرض" },
   { client: "Elfares Horse Riding", yt: "Gwc-oNRXkEw", en: "promo", ar: "فيديو دعائي" },
 ];
-// All confirmed as clients by Ahmed, 27 Dec 2026 (Vodafone and Coca-Cola were not, do not add them back). to: the work this logo jumps to; without it the logo is only shown.
+// All confirmed as clients by Ahmed, 27 Dec 2026 (Vodafone, Coca-Cola and e& were not, do not add them back). to: the work this logo jumps to; without it the logo is only shown.
 export const logos = [
   { f: "color-17", name: "Samsung", to: "samsung" }, { f: "color-23", name: "Bosch", to: "videos" }, { f: "color-21", name: "Rosatom", to: "rosatom" },
   { f: "color-01", name: "Pandora", to: "pandora" }, { f: "color-14", name: "Holiday Inn", to: "holidayinn" }, 
-  { f: "color-19", name: "e& etisalat" }, { f: "color-22", name: "Mondelēz" },
+  { f: "color-22", name: "Mondelēz" },
   { f: "color-06", name: "KFC" }, { f: "color-07", name: "El Ezaby" }, { f: "coffee-lab-logo", name: "Coffee Lab", to: "coffeelab" },
   { f: "color-11", name: "Dancing Goat Coffee", to: "dancinggoat" }, { f: "color-12", name: "VelvetCare", to: "velvetcare" }, { f: "color-15", name: "R9R", to: "r9r" },
   { f: "color-02", name: "Wildhoof", to: "wildhoof" }, { f: "color-05", name: "PC Center", to: "pccenter" }, { f: "color-13", name: "Suppliers" },
