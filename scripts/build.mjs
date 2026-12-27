@@ -12,6 +12,7 @@ for (const dir of ["workshop", "academy"]) cpSync(dir, `dist/${dir}`, { recursiv
 mkdirSync("dist/business/ar", { recursive: true });
 cpSync("business/assets", "dist/business/assets", { recursive: true });
 cpSync("business/style.css", "dist/business/style.css");
+cpSync("business/hero.js", "dist/business/hero.js");
 writeFileSync("dist/business/index.html", page("en"));
 writeFileSync("dist/business/ar/index.html", page("ar"));
 console.log("dist/ ready");
