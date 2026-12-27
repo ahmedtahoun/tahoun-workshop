@@ -1,10 +1,11 @@
 // Makes the English and Arabic pages from data.mjs.
-import { software, work, videos, playlist, logos, text } from "./data.mjs";
+import { software, training, work, videos, playlist, logos, text } from "./data.mjs";
 const e = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const SITE = "https://tahoun.wheretospot.com";
 export function page(lang) {
   const t = text[lang], ar = lang === "ar", L = (x, k) => (ar && x[k + "Ar"]) || x[k];
   const wa = `https://wa.me/201288884313?text=${encodeURIComponent(t.msg)}`;
+  const waTr = `https://wa.me/201288884313?text=${encodeURIComponent(t.trMsg)}`;
   const A = "/business/assets/";
   const url = SITE + (ar ? "/business/ar/" : "/business/");
   return `<!doctype html>
@@ -36,6 +37,11 @@ export function page(lang) {
   <li><a href="${(ar && x.urlAr) || x.url}" target="_blank" rel="noopener"><img src="${A}${x.img}.webp" alt="" width="800" height="500" loading="lazy">
   <span class="cap"><strong>${e(L(x, "name"))}</strong><span>${e(x[lang])}</span><em dir="ltr">${x.show || x.url.replace(/^https:\/\/|\/en$/g, "")}</em></span></a></li>`).join("")}
 </ul></section>
+<section class="wrap" id="training"><h2>${e(t.trH)}</h2><p class="sub">${e(t.trP)}</p>
+<div class="train"><img src="${A}${training.img}.webp" alt="${e(t.trAlt)}" width="900" height="600" loading="lazy">
+<div><ul class="offers">${training.offers.map((x) => `<li><strong>${x.url ? `<a href="${(ar && x.urlAr) || x.url}" target="_blank" rel="noopener">${e(x[lang][0])}</a>` : e(x[lang][0])}</strong>${e(x[lang][1])}</li>`).join("")}</ul>
+<h3>${e(t.trPast)}</h3><ul class="past">${training.past.map((x) => `<li><strong>${e(x[lang][0])}</strong>${e(x[lang][1])}</li>`).join("")}</ul>
+<p class="cta"><a class="btn" href="${e(waTr)}">${e(t.trBtn)}</a></p></div></div></section>
 <section class="wrap" id="brands"><h2>${e(t.wkH)}</h2><p class="sub">${e(t.wkP)}</p>
 <ul class="logos" aria-label="${e(t.logoH)}">${logos.map((x) => { const i = `<img src="${A}logos/${x.f}.webp" alt="${e(x.name)}" loading="lazy">`; return `<li>${x.to ? `<a href="#${x.to}">${i}</a>` : i}</li>`; }).join("")}</ul>
 <ul class="work">${work.map((x) => `

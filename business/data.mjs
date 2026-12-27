@@ -10,6 +10,18 @@ export const software = [
   { img: "app-dahabmagic", name: "Dahab Magic", url: "https://dahabmagic.com", en: "Marketplace for local teachers in Dahab, in eight languages.", ar: "منصة لمعلمين محليين في دهب، بثماني لغات." },
   { img: "app-learn", name: "Learn AI", url: "https://learn.wheretospot.com/en", urlAr: "https://learn.wheretospot.com/ar", en: "Course site with registration, schedule and student login.", ar: "موقع كورسات فيه تسجيل ومواعيد ودخول للطلاب." },
 ];
+export const training = {
+  img: "workshop",
+  offers: [
+    { en: ["Private 1:1 sessions", "Consulting or training on your own work, online or in Dahab."], ar: ["جلسات فردية", "استشارة أو تدريب على شغلك أنت، أونلاين أو في دهب."] },
+    { en: ["Small workshops", "Hands-on: you leave with something that works."], ar: ["ورش عمل صغيرة", "كلها تطبيق عملي، وتخرج منها بحاجة شغالة."] },
+    { en: ["Online courses", "Learn AI step by step, in English or Arabic."], ar: ["كورسات أونلاين", "اتعلم الذكاء الاصطناعي خطوة بخطوة، بالعربي أو الإنجليزي."], url: "https://learn.wheretospot.com/en", urlAr: "https://learn.wheretospot.com/ar" },
+  ],
+  past: [
+    { en: ["21 November 2026", "Brief Your AI, Dahab. People from six countries."], ar: ["21 نوفمبر 2026", "ورشة Brief Your AI في دهب، بحضور ناس من ست دول."] },
+    { en: ["28 November 2026", "Agent Lab, Dahab. Build your own AI agent."], ar: ["28 نوفمبر 2026", "ورشة Agent Lab في دهب: ابنِ مساعدك الذكي بنفسك."] },
+  ],
+};
 export const work = [
   { id: "huawei", client: "Huawei", img: "huawei", kind: "photo", en: "Exhibition booth", ar: "جناح معرض" },
   { id: "elaraby", client: "ELARABY", img: "elaraby", kind: "photo", en: "Global Partners Conference entrance", ar: "مدخل مؤتمر الشركاء العالميين" },
@@ -57,11 +69,11 @@ export const logos = [
 ];
 export const text = {
   en: { title: "Ahmed Tahoun: AI assistants, websites and apps for business", desc: "AI assistants that answer your customers on WhatsApp, plus websites and apps. See live products and work for brands in Egypt and the Gulf.",
-    name: "Ahmed Tahoun", role: "AI & Software Engineer · Claude Expert", h1: "AI assistants that answer your customers on WhatsApp.", lead: "I also build websites and apps for your business. The software below is live, so you can open it and check.",
+    name: "Ahmed Tahoun", role: "AI & Software Engineer · Claude Expert", h1: "AI assistants that answer your customers on WhatsApp.", lead: "I also build websites and apps, and train people 1:1. The software below is live, so you can open it and check.",
     wa: "Message me on WhatsApp", demo: "Try the AI demo", swH: "Software you can open now", swP: "Live products I built or helped build. Tap one and look inside.", open: "Open",
-    wkH: "Work for brands", wkP: "Events, print and smart cards, done with my studio, Where To Spot.", design: "Design", vidH: "Videos we made", vidAll: "See the full playlist", logoH: "Brands we have worked with", endH: "Tell me what takes too much of your time.", endP: "Send one message. I will tell you if I can help, and how.", other: "عربي", msg: "Hi Ahmed, I saw your work page." },
+    trH: "Learn to use AI in your work", trP: "Private training, workshops and courses. I explain in simple words, and we practise on your real work.", trPast: "Workshops so far", trBtn: "Ask about training", trMsg: "Hi Ahmed, I want to ask about AI training.", trAlt: "An evening AI workshop by the sea in Dahab, with faces covered", wkH: "Work for brands", wkP: "Events, print and smart cards, done with my studio, Where To Spot.", design: "Design", vidH: "Videos we made", vidAll: "See the full playlist", logoH: "Brands we have worked with", endH: "Tell me what takes too much of your time.", endP: "Send one message. I will tell you if I can help, and how.", other: "عربي", msg: "Hi Ahmed, I saw your work page." },
   ar: { title: "أحمد طاحون: مساعد ذكي ومواقع وتطبيقات للشركات", desc: "مساعد ذكي يرد على عملائك على واتساب، ومواقع وتطبيقات. شاهد منتجات شغالة وأعمال لعلامات في مصر والخليج.",
-    name: "أحمد طاحون", role: "مهندس برمجيات وذكاء اصطناعي · خبير Claude", h1: "مساعد ذكي يرد على عملائك على واتساب.", lead: "وأبني كمان مواقع وتطبيقات لشغلك. البرامج اللي تحت شغالة، تقدر تفتحها وتتأكد بنفسك.",
+    name: "أحمد طاحون", role: "مهندس برمجيات وذكاء اصطناعي · خبير Claude", h1: "مساعد ذكي يرد على عملائك على واتساب.", lead: "وأبني كمان مواقع وتطبيقات، وأدرّب ناس بشكل فردي. البرامج اللي تحت شغالة، تقدر تفتحها وتتأكد بنفسك.",
     wa: "كلمني على واتساب", demo: "جرّب المساعد الذكي", swH: "برامج تقدر تفتحها دلوقتي", swP: "منتجات شغالة بنيتها أو شاركت في بنائها. افتح أي واحد وشوفه.", open: "افتح",
-    wkH: "أعمال لعلامات تجارية", wkP: "فعاليات ومطبوعات وكروت ذكية، مع الاستوديو بتاعي Where To Spot.", design: "تصميم", vidH: "فيديوهات عملناها", vidAll: "شاهد كل الفيديوهات", logoH: "علامات اشتغلنا معاها", endH: "قولّي إيه اللي بياخد وقتك.", endP: "ابعت رسالة واحدة، وهقولك لو أقدر أساعدك وإزاي.", other: "English", msg: "أهلًا أحمد، شفت صفحة أعمالك." },
+    trH: "اتعلم تستخدم الذكاء الاصطناعي في شغلك", trP: "تدريب فردي وورش وكورسات. بشرح بكلام بسيط، وبنطبّق على شغلك الحقيقي.", trPast: "ورش عملتها", trBtn: "اسأل عن التدريب", trMsg: "أهلًا أحمد، عايز أسأل عن تدريب الذكاء الاصطناعي.", trAlt: "ورشة ذكاء اصطناعي مسائية على البحر في دهب، والوجوه متغطية", wkH: "أعمال لعلامات تجارية", wkP: "فعاليات ومطبوعات وكروت ذكية، مع الاستوديو بتاعي Where To Spot.", design: "تصميم", vidH: "فيديوهات عملناها", vidAll: "شاهد كل الفيديوهات", logoH: "علامات اشتغلنا معاها", endH: "قولّي إيه اللي بياخد وقتك.", endP: "ابعت رسالة واحدة، وهقولك لو أقدر أساعدك وإزاي.", other: "English", msg: "أهلًا أحمد، شفت صفحة أعمالك." },
 };
