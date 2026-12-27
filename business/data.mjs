@@ -3,7 +3,7 @@
 export const software = [
   { img: "app-shop", name: "Where To Spot", url: "https://shop.wheretospot.com", en: "Online shop with an AI assistant for WhatsApp, Instagram and Messenger.", ar: "متجر إلكتروني مع مساعد ذكي لواتساب وإنستجرام وماسنجر." },
   { img: "app-aboqora", name: "Abo Qora", nameAr: "أبو قورة", url: "https://aboqoura.com", en: "Restaurant ordering site, with an orders dashboard and phone alerts.", ar: "موقع طلبات لمطعم، مع لوحة متابعة للطلبات وتنبيهات على الموبايل." },
-  { img: "app-medilink", name: "Medilink360", url: "https://medilink360.ai", en: "Healthcare platform for clinics in the UAE. I built core parts of its internal CRM.", ar: "منصة صحية للعيادات في الإمارات. بنيت أجزاء أساسية من نظام الـ CRM الداخلي." },
+  { img: "app-medilink", name: "Medilink360", url: "https://medilink360.ai", en: "Website for a healthcare platform in the UAE. I also built core parts of its internal CRM.", ar: "موقع لمنصة صحية في الإمارات. وبنيت كمان أجزاء أساسية من نظام الـ CRM الداخلي." },
   { img: "app-divewizsam", name: "Dive Wiz Sam", url: "https://divewizsam.com/DIVE-WIZ-SAM/index.html", show: "divewizsam.com", en: "Website for a Red Sea diving instructor, with courses and dive sites.", ar: "موقع لمدرب غوص في البحر الأحمر، فيه الكورسات ومواقع الغوص." },
   { img: "app-kipo", name: "Kipo", url: "https://heykipo.com", en: "AI expense tracker inside Telegram. Reads text, voice notes and receipts.", ar: "متتبع مصاريف ذكي داخل تيليجرام. يقرأ الرسائل والصوت والإيصالات." },
   { img: "app-cairoroast", name: "Cairo Roast", nameAr: "محمصة القاهرة", url: "https://cairoroast.com", en: "Coffee store in Arabic and English, with its own stock admin.", ar: "متجر قهوة بالعربي والإنجليزي، مع إدارة للمخزون." },
