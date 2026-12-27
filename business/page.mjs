@@ -1,5 +1,5 @@
 // Makes the English and Arabic pages from data.mjs.
-import { software, work, videos, logos, text } from "./data.mjs";
+import { software, work, videos, playlist, logos, text } from "./data.mjs";
 const e = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const SITE = "https://tahoun.wheretospot.com";
 export function page(lang) {
@@ -34,14 +34,14 @@ export function page(lang) {
 <section class="wrap"><h2>${e(t.swH)}</h2><p class="sub">${e(t.swP)}</p>
 <ul class="apps">${software.map((x) => `
   <li><a href="${(ar && x.urlAr) || x.url}" target="_blank" rel="noopener"><img src="${A}${x.img}.webp" alt="" width="800" height="500" loading="lazy">
-  <span class="cap"><strong>${e(L(x, "name"))}</strong><span>${e(x[lang])}</span><em dir="ltr">${x.url.replace(/^https:\/\/|\/en$/g, "")}</em></span></a></li>`).join("")}
+  <span class="cap"><strong>${e(L(x, "name"))}</strong><span>${e(x[lang])}</span><em dir="ltr">${x.show || x.url.replace(/^https:\/\/|\/en$/g, "")}</em></span></a></li>`).join("")}
 </ul></section>
 <section class="wrap" id="brands"><h2>${e(t.wkH)}</h2><p class="sub">${e(t.wkP)}</p>
 <ul class="logos" aria-label="${e(t.logoH)}">${logos.map((x) => { const i = `<img src="${A}logos/${x.f}.webp" alt="${e(x.name)}" loading="lazy">`; return `<li>${x.to ? `<a href="#${x.to}">${i}</a>` : i}</li>`; }).join("")}</ul>
 <ul class="work">${work.map((x) => `
   <li id="${x.id}"><img src="${A}${x.img}.webp" alt="${e(L(x, "client"))}: ${e(x[lang])}" width="640" height="480" loading="lazy"><p><strong>${e(L(x, "client"))}</strong> ${e(x[lang])}${x.kind === "design" ? ` <small>${e(t.design)}</small>` : ""}</p></li>`).join("")}
 </ul>
-<div id="videos" class="videos"><h3>${e(t.vidH)}</h3><ul>${videos.map((x) => `<li><a href="https://www.youtube.com/watch?v=${x.yt}" target="_blank" rel="noopener">${e(x.client)}<span>${e(x[lang])}</span></a></li>`).join("")}</ul></div>
+<div id="videos" class="videos"><h3>${e(t.vidH)}</h3><ul>${videos.map((x) => `<li><a href="https://www.youtube.com/watch?v=${x.yt}" target="_blank" rel="noopener">${e(x.client)}<span>${e(x[lang])}</span></a></li>`).join("")}</ul><p><a href="${playlist}" target="_blank" rel="noopener">${e(t.vidAll)}</a></p></div>
 </section>
 </main>
 <footer><div class="wrap"><h2>${e(t.endH)}</h2><p>${e(t.endP)}</p><p class="cta"><a class="btn" href="${e(wa)}">${e(t.wa)}</a></p>

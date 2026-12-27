@@ -3,6 +3,8 @@
 export const software = [
   { img: "app-shop", name: "Where To Spot", url: "https://shop.wheretospot.com", en: "Online shop with an AI assistant for WhatsApp, Instagram and Messenger.", ar: "متجر إلكتروني مع مساعد ذكي لواتساب وإنستجرام وماسنجر." },
   { img: "app-aboqora", name: "Abo Qora", nameAr: "أبو قورة", url: "https://aboqoura.com", en: "Restaurant ordering site, with an orders dashboard and phone alerts.", ar: "موقع طلبات لمطعم، مع لوحة متابعة للطلبات وتنبيهات على الموبايل." },
+  { img: "app-medilink", name: "Medilink360", url: "https://medilink360.ai", en: "Healthcare platform for clinics in the UAE. I built core parts of its internal CRM.", ar: "منصة صحية للعيادات في الإمارات. بنيت أجزاء أساسية من نظام الـ CRM الداخلي." },
+  { img: "app-divewizsam", name: "Dive Wiz Sam", url: "https://divewizsam.com/DIVE-WIZ-SAM/index.html", show: "divewizsam.com", en: "Website for a Red Sea diving instructor, with courses and dive sites.", ar: "موقع لمدرب غوص في البحر الأحمر، فيه الكورسات ومواقع الغوص." },
   { img: "app-kipo", name: "Kipo", url: "https://heykipo.com", en: "AI expense tracker inside Telegram. Reads text, voice notes and receipts.", ar: "متتبع مصاريف ذكي داخل تيليجرام. يقرأ الرسائل والصوت والإيصالات." },
   { img: "app-cairoroast", name: "Cairo Roast", nameAr: "محمصة القاهرة", url: "https://cairoroast.com", en: "Coffee store in Arabic and English, with its own stock admin.", ar: "متجر قهوة بالعربي والإنجليزي، مع إدارة للمخزون." },
   { img: "app-dahabmagic", name: "Dahab Magic", url: "https://dahabmagic.com", en: "Marketplace for local teachers in Dahab, in eight languages.", ar: "منصة لمعلمين محليين في دهب، بثماني لغات." },
@@ -29,12 +31,18 @@ export const work = [
   { id: "wildhoof", client: "Wildhoof", img: "wildhoof", kind: "design", en: "QR stand", ar: "ستاند QR" },
   { id: "pccenter", client: "PC Center", img: "pccenter", kind: "design", en: "QR stand", ar: "ستاند QR" },
 ];
+export const playlist = "https://www.youtube.com/playlist?list=PLZJAfVM0FTqW6XRq6uzkY9xGCoRao2LdM";
 export const videos = [
   { client: "Bosch", yt: "RW_igq1QUzM", en: "event", ar: "فعالية" },
   { client: "Samsung", yt: "KMz09D_ocnc", en: "store", ar: "متجر" },
   { client: "Huawei", yt: "DqcHK7sHSoU", en: "event", ar: "فعالية" },
   { client: "Rosatom", yt: "h-6nIuqWa1Y", en: "COP27, Sharm El Sheikh", ar: "COP27، شرم الشيخ" },
   { client: "Nippon Paint", yt: "AYoNpfeKk0M", en: "showroom", ar: "معرض" },
+  { client: "ELARABY Hospital", yt: "1aqn7CYRh5A", en: "event booth", ar: "جناح معرض" },
+  { client: "Electrostar", yt: "PD4Qfcl3tis", en: "event", ar: "فعالية" },
+  { client: "GASREG", yt: "oIkM0s2q_cw", en: "event", ar: "فعالية" },
+  { client: "Davi", yt: "2tE2CrzKUs8", en: "showroom", ar: "معرض" },
+  { client: "Elfares Horse Riding", yt: "Gwc-oNRXkEw", en: "promo", ar: "فيديو دعائي" },
 ];
 // to: the work this logo jumps to. todo: no work on the page yet, waiting for one line from Ahmed.
 export const logos = [
@@ -50,10 +58,10 @@ export const logos = [
 export const text = {
   en: { title: "Ahmed Tahoun: AI assistants, websites and apps for business", desc: "AI assistants that answer your customers on WhatsApp, plus websites and apps. See live products and work for brands in Egypt and the Gulf.",
     name: "Ahmed Tahoun", role: "AI & Software Engineer · Claude Expert", h1: "AI assistants that answer your customers on WhatsApp.", lead: "I also build websites and apps for your business. The software below is live, so you can open it and check.",
-    wa: "Message me on WhatsApp", demo: "Try the AI demo", swH: "Software you can open now", swP: "Live products I built. Tap one and try it.", open: "Open",
-    wkH: "Work for brands", wkP: "Events, print and smart cards, done with my studio, Where To Spot.", design: "Design", vidH: "Videos we made", logoH: "Brands we have worked with", endH: "Tell me what takes too much of your time.", endP: "Send one message. I will tell you if I can help, and how.", other: "عربي", msg: "Hi Ahmed, I saw your work page." },
+    wa: "Message me on WhatsApp", demo: "Try the AI demo", swH: "Software you can open now", swP: "Live products I built or helped build. Tap one and look inside.", open: "Open",
+    wkH: "Work for brands", wkP: "Events, print and smart cards, done with my studio, Where To Spot.", design: "Design", vidH: "Videos we made", vidAll: "See the full playlist", logoH: "Brands we have worked with", endH: "Tell me what takes too much of your time.", endP: "Send one message. I will tell you if I can help, and how.", other: "عربي", msg: "Hi Ahmed, I saw your work page." },
   ar: { title: "أحمد طاحون: مساعد ذكي ومواقع وتطبيقات للشركات", desc: "مساعد ذكي يرد على عملائك على واتساب، ومواقع وتطبيقات. شاهد منتجات شغالة وأعمال لعلامات في مصر والخليج.",
     name: "أحمد طاحون", role: "مهندس برمجيات وذكاء اصطناعي · خبير Claude", h1: "مساعد ذكي يرد على عملائك على واتساب.", lead: "وأبني كمان مواقع وتطبيقات لشغلك. البرامج اللي تحت شغالة، تقدر تفتحها وتتأكد بنفسك.",
-    wa: "كلمني على واتساب", demo: "جرّب المساعد الذكي", swH: "برامج تقدر تفتحها دلوقتي", swP: "منتجات شغالة بنيتها. افتح أي واحد وجرّبه.", open: "افتح",
-    wkH: "أعمال لعلامات تجارية", wkP: "فعاليات ومطبوعات وكروت ذكية، مع الاستوديو بتاعي Where To Spot.", design: "تصميم", vidH: "فيديوهات عملناها", logoH: "علامات اشتغلنا معاها", endH: "قولّي إيه اللي بياخد وقتك.", endP: "ابعت رسالة واحدة، وهقولك لو أقدر أساعدك وإزاي.", other: "English", msg: "أهلًا أحمد، شفت صفحة أعمالك." },
+    wa: "كلمني على واتساب", demo: "جرّب المساعد الذكي", swH: "برامج تقدر تفتحها دلوقتي", swP: "منتجات شغالة بنيتها أو شاركت في بنائها. افتح أي واحد وشوفه.", open: "افتح",
+    wkH: "أعمال لعلامات تجارية", wkP: "فعاليات ومطبوعات وكروت ذكية، مع الاستوديو بتاعي Where To Spot.", design: "تصميم", vidH: "فيديوهات عملناها", vidAll: "شاهد كل الفيديوهات", logoH: "علامات اشتغلنا معاها", endH: "قولّي إيه اللي بياخد وقتك.", endP: "ابعت رسالة واحدة، وهقولك لو أقدر أساعدك وإزاي.", other: "English", msg: "أهلًا أحمد، شفت صفحة أعمالك." },
 };

@@ -46,6 +46,7 @@ h2{font-size:clamp(25px,3.4vw,34px);line-height:1.25;font-weight:600}
 .videos ul{display:grid;grid-template-columns:repeat(5,1fr);gap:0 18px}
 .videos a{display:block;padding:12px 0;border-top:2px solid var(--ink);margin-top:10px;font-weight:600;text-decoration:none}
 .videos a:hover{border-color:var(--o)}.videos span{display:block;font-weight:400;color:var(--mut);font-size:15px}
+.videos p{margin-top:20px;font-weight:500}.videos p a{display:inline;border:0;padding:0;text-decoration:underline;text-decoration-color:var(--o);text-underline-offset:5px}
 footer .wrap{padding-block:56px}
 footer p{color:#dbe1e5;margin-top:8px}
 .contact{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:22px}.contact a{padding:8px 0}
