@@ -56,16 +56,16 @@ export const videos = [
   { client: "Davi", yt: "2tE2CrzKUs8", en: "showroom", ar: "معرض" },
   { client: "Elfares Horse Riding", yt: "Gwc-oNRXkEw", en: "promo", ar: "فيديو دعائي" },
 ];
-// to: the work this logo jumps to. todo: no work on the page yet, waiting for one line from Ahmed.
+// All confirmed as clients by Ahmed, 27 Dec 2026. to: the work this logo jumps to; without it the logo is only shown.
 export const logos = [
   { f: "color-17", name: "Samsung", to: "samsung" }, { f: "color-23", name: "Bosch", to: "videos" }, { f: "color-21", name: "Rosatom", to: "rosatom" },
-  { f: "color-01", name: "Pandora", to: "pandora" }, { f: "color-14", name: "Holiday Inn", to: "holidayinn" }, { f: "color-18", name: "Vodafone", todo: true },
-  { f: "color-19", name: "e& etisalat", todo: true }, { f: "color-20", name: "Coca-Cola", todo: true }, { f: "color-22", name: "Mondelēz", todo: true },
-  { f: "color-06", name: "KFC", todo: true }, { f: "color-07", name: "El Ezaby", todo: true }, { f: "coffee-lab-logo", name: "Coffee Lab", to: "coffeelab" },
+  { f: "color-01", name: "Pandora", to: "pandora" }, { f: "color-14", name: "Holiday Inn", to: "holidayinn" }, { f: "color-18", name: "Vodafone" },
+  { f: "color-19", name: "e& etisalat" }, { f: "color-20", name: "Coca-Cola" }, { f: "color-22", name: "Mondelēz" },
+  { f: "color-06", name: "KFC" }, { f: "color-07", name: "El Ezaby" }, { f: "coffee-lab-logo", name: "Coffee Lab", to: "coffeelab" },
   { f: "color-11", name: "Dancing Goat Coffee", to: "dancinggoat" }, { f: "color-12", name: "VelvetCare", to: "velvetcare" }, { f: "color-15", name: "R9R", to: "r9r" },
   { f: "color-02", name: "Wildhoof", to: "wildhoof" }, { f: "color-05", name: "PC Center", to: "pccenter" }, { f: "color-13", name: "Suppliers" },
-  { f: "color-03", name: "Hegaze", todo: true }, { f: "color-04", name: "Al-Aziz Bellah Jewelry", todo: true }, { f: "color-08", name: "Bañox", todo: true },
-  { f: "color-09", name: "October Town Clinics", todo: true }, { f: "color-10", name: "Paradigm", todo: true }, { f: "color-16", name: "Crystal White", todo: true },
+  { f: "color-03", name: "Hegaze" }, { f: "color-04", name: "Al-Aziz Bellah Jewelry" }, { f: "color-08", name: "Bañox" },
+  { f: "color-09", name: "October Town Clinics" }, { f: "color-10", name: "Paradigm" }, { f: "color-16", name: "Crystal White" },
 ];
 export const text = {
   en: { title: "Ahmed Tahoun: AI assistants, websites and apps for business", desc: "AI assistants that answer your customers on WhatsApp, plus websites and apps. See live products and work for brands in Egypt and the Gulf.",
